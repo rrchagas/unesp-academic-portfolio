@@ -1,0 +1,15 @@
+project:
+  name: "unesp-academic-portfolio-engine"
+  version: "1.0.0"
+  track: "Trilha 2 - Inovação"
+  target_site: "https://unesp.peita.com.br/"
+
+paths:
+  drafts_dir: "data/samples"
+  output_dir: "output"
+  web_entry: "web/index.html"
+
+ai:
+  provider: "google-genai"
+  model: "gemini-2.5-flash"
+  lgpd_filter: true

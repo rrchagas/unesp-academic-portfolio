@@ -1,0 +1,4 @@
+[ZoneTransfer]
+ZoneId=3
+ReferrerUrl=devtools://devtools/bundled/devtools_app.html?remoteBase=https://chrome-devtools-frontend.appspot.com/serve_file/@14f98e519099bc5d4beb1c54e49807a284fe3e63/&targetType=tab&can_dock=true&panel=elements
+HostUrl=about:internet
