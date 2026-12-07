@@ -1,27 +1,19 @@
-from src.parser import load_draft
-from src.ai_curator import curate_draft
-from src.html_injector import save_project_json, update_site_html
+from pathlib import Path
+from src.parser import load_field_record
+from src.ai_curator import curate_field_record
+from src.consolidator import save_record_json, consolidate_outputs
 
 
 def main() -> None:
-    draft_path = "data/samples/pesquisa_unesp.md"
-    slug = "design-metodologia-unesp"
+    samples_dir = Path("data/samples")
+    for md_file in sorted(samples_dir.glob("*.md")):
+        clean_text = load_field_record(str(md_file))
+        record = curate_field_record(clean_text)
+        save_record_json(record, slug=md_file.stem)
+        print(f"[OK] Processado: {md_file.name} -> {record.school_stage}")
 
-    clean_text = load_draft(draft_path)
-    project = curate_draft(clean_text)
-    save_project_json(project, slug=slug)
-
-    marker_map = {
-        "UNESP": "PORTFOLIO_UNESP",
-        "PUC-PR": "PORTFOLIO_PUCPR",
-        "Profissional": "PORTFOLIO_PROFISSIONAL",
-    }
-    update_site_html(
-        html_file="web/index.html",
-        category=project.category,
-        marker=marker_map[project.category],
-    )
-    print(f"[OK] Projeto '{project.title}' publicado na seção {project.category} de web/index.html.")
+    consolidate_outputs()
+    print("[OK] Saídas consolidadas geradas em output/relatorios/ e output/josso/.")
 
 
 if __name__ == "__main__":

@@ -1,15 +1,15 @@
 project:
-  name: "unesp-academic-portfolio-engine"
+  name: "pipeline-documentacao-pedagogica-pibid"
   version: "1.0.0"
-  track: "Trilha 2 - Inovação"
-  target_site: "https://unesp.peita.com.br/"
+  primary_track: "Trilha Técnico-Administrativa"
+  complementary_track: "Trilha de Inovação"
+  transversal_axis: "Pesquisa (Josso, 2004)"
+  corpus: "PIBID 2025 - NID Educação Física (UNESP Bauru)"
 
-paths:
-  drafts_dir: "data/samples"
-  output_dir: "output"
-  web_entry: "web/index.html"
-
-ai:
-  provider: "google-genai"
-  model: "gemini-2.5-flash"
-  lgpd_filter: true
+pipeline:
+  input_dir: "data/samples"
+  output_json: "output/json"
+  output_reports: "output/relatorios"
+  output_josso: "output/josso"
+  ai_model: "gemini-2.5-flash"
+  lgpd_anonymization: true

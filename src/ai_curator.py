@@ -7,30 +7,36 @@ from dotenv import load_dotenv
 load_dotenv()
 
 
-class PortfolioProject(BaseModel):
-    title: str = Field(description="Título do projeto ou estudo de caso UI/UX")
-    category: Literal["UNESP", "PUC-PR", "Profissional"] = Field(
-        description="Seção do portfólio onde o projeto deve ser publicado"
+class PedagogicalRecord(BaseModel):
+    title: str = Field(description="Título descritivo do registro pedagógico")
+    period: str = Field(description="Período ou data aproximada (ex: 2025-S1, Maio/2025)")
+    school_stage: Literal[
+        "Fundamental - Anos Iniciais",
+        "Fundamental - Anos Finais",
+        "Ensino Médio",
+        "Encontros NID / Formação",
+    ] = Field(description="Etapa escolar ou frente formativa do PIBID")
+    record_type: Literal["Observação", "Regência", "Reunião NID", "Evento/Seminário"]
+    difficulties: str = Field(description="Dificuldades pedagógicas ou organizacionais identificadas")
+    strategies: str = Field(description="Estratégias didáticas construídas pelo pibidiano")
+    narrative_potential: str = Field(
+        description="Síntese de indícios formativos para posterior interpretação humana sob Josso (2004)"
     )
-    subtitle: str = Field(description="Linha temática (ex: Metodologia & Ciência, Design UI/UX)")
-    summary: str = Field(description="Resumo claro do problema e da solução desenvolvida")
-    methodology: str = Field(description="Descrição do método científico ou processo de UX aplicado")
-    tools: list[str] = Field(description="Ferramentas e competências (ex: Figma, Python, Pesquisa UX)")
     ai_disclosure: str = Field(
-        default="Estudo de caso estruturado com apoio de IA e validado pelo autor."
+        default="Triagem e estruturação apoiadas por IA; interpretação narrativa integralmente humana."
     )
 
 
-def curate_draft(sanitized_text: str) -> PortfolioProject:
-    """Processa o rascunho sanitizado via Gemini e retorna objeto validado."""
+def curate_field_record(sanitized_text: str) -> PedagogicalRecord:
+    """Estrutura registro anonimizado do PIBID via Gemini com schema Pydantic."""
     api_key = os.getenv("GEMINI_API_KEY")
     if not api_key:
-        raise EnvironmentError("Defina GEMINI_API_KEY no arquivo .env")
+        raise EnvironmentError("GEMINI_API_KEY não configurada no arquivo .env")
 
     client = genai.Client(api_key=api_key)
     prompt = (
-        "Atue como curador acadêmico e de design UI/UX para o portfólio de Robson Chagas (UNESP). "
-        "Estruture o projeto abaixo mantendo precisão científica e clareza visual:\n\n"
+        "Atue como assistente de organização documental acadêmica do PIBID de Educação Física (UNESP Bauru). "
+        "Estruture o registro já anonimizado abaixo sem inventar fatos ou nomes:\n\n"
         f"{sanitized_text}"
     )
 
@@ -39,7 +45,7 @@ def curate_draft(sanitized_text: str) -> PortfolioProject:
         contents=prompt,
         config={
             "response_mime_type": "application/json",
-            "response_schema": PortfolioProject,
+            "response_schema": PedagogicalRecord,
         },
     )
-    return PortfolioProject.model_validate_json(response.text)
+    return PedagogicalRecord.model_validate_json(response.text)

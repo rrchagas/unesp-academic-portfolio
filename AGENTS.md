@@ -1,13 +1,15 @@
-# AGENTS.md - Regras e Limites de Desenvolvimento
+# AGENTS.md - Limites Operacionais e Segurança
 
 ## Escopo de Atuação
 - Código Python restrito a `src/`, `tests/` e `main.py`.
-- No front-end (`web/`), o agente só pode inserir conteúdo dentro dos blocos delimitados por `<!-- START_PORTFOLIO_* -->` e `<!-- END_PORTFOLIO_* -->`. É proibido alterar arquivos CSS ou scripts globais sem solicitação explícita.
+- Em `web/`, edições permitidas apenas entre `<!-- START_PORTFOLIO_* -->` e `<!-- END_PORTFOLIO_* -->`, sem alterar CSS ou scripts globais.
+
+## Skills Ativas
+- Seguir obrigatoriamente `.agents/skills/anonimizacao-escolar/SKILL.md` em qualquer manipulação de registros do PIBID.
 
 ## Segurança e LGPD
-- **PROIBIDO** ler ou expor o conteúdo de `.env`.
-- **PROIBIDO** usar dados pessoais reais (ex: telefones, endereços residenciais ou e-mails privados) nos arquivos de teste ou amostras públicas.
+- **PROIBIDO** ler, modificar ou expor `.env`.
+- **PROIBIDO** usar dados pessoais reais em testes ou amostras públicas.
 
 ## Padrões Técnicos
-- Usar tipagem estática (`typing`) e validação com `pydantic`.
-- Todo conteúdo gerado por IA deve carregar o campo `ai_disclosure`.
+- Tipagem estática (`typing`), validação estrita via `pydantic` e campo `ai_disclosure` obrigatório.

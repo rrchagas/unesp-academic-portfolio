@@ -2,51 +2,29 @@ import re
 from pathlib import Path
 
 
-def sanitize_pii(text: str) -> str:
-    """Remove e-mails e telefones para conformidade com a LGPD."""
+def sanitize_field_record(text: str) -> str:
+    """Anonimiza PII e identificadores escolares em diários de campo (LGPD)."""
     text = re.sub(r'[\w\.-]+@[\w\.-]+\.\w+', '[EMAIL_REMOVIDO]', text)
     text = re.sub(r'\+?\d{1,3}\s?\(?\d{2,3}\)?\s?\d{4,5}-?\d{4}', '[TELEFONE_REMOVIDO]', text)
+    # Anonimiza menções explícitas a nomes após marcadores comuns de diário
+    text = re.sub(r'(?i)(aluno|estudante|aluna)\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+', r'\1 [ESTUDANTE_ANON]', text)
+    text = re.sub(r'(?i)(escola|e\.e\.|emef)\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][\w\s]+', '[ESCOLA_ANON]', text)
+    text = re.sub(r'(?i)(professor|professora|supervisor|supervisora|colega)\s+[A-ZÁÉÍÓÚÂÊÔÃÕÇ][a-záéíóúâêôãõç]+', r'\1 [DOCENTE_ANON]', text)
     return text
 
 
-def load_draft(file_path: str) -> str:
-    """Lê o rascunho em Markdown, valida a presença de metodologia e sanitiza dados."""
+def load_field_record(file_path: str) -> str:
+    """Lê um registro do PIBID, valida contexto/atividade e aplica anonimização."""
     path = Path(file_path)
     if not path.exists():
-        raise FileNotFoundError(f"Arquivo não encontrado: {file_path}")
+        raise FileNotFoundError(f"Registro não encontrado: {file_path}")
 
     content = path.read_text(encoding="utf-8").strip()
     if not content:
-        raise ValueError("O arquivo de rascunho está vazio.")
+        raise ValueError("O arquivo de registro está vazio.")
 
-    if "metodologia" not in content.lower():
-        raise ValueError("Rigor metodológico ausente: adicione uma seção 'Metodologia'.")
+    has_context = any(k in content.lower() for k in ("contexto", "atividade", "regência", "observação", "nid"))
+    if not has_context:
+        raise ValueError("Identificação de contexto ou atividade ausente no registro.")
 
-    return sanitize_pii(content)
-
-
-import re
-from pathlib import Path
-
-
-def sanitize_pii(text: str) -> str:
-    """Remove e-mails e telefones para conformidade com a LGPD."""
-    text = re.sub(r'[\w\.-]+@[\w\.-]+\.\w+', '[EMAIL_REMOVIDO]', text)
-    text = re.sub(r'\+?\d{1,3}\s?\(?\d{2,3}\)?\s?\d{4,5}-?\d{4}', '[TELEFONE_REMOVIDO]', text)
-    return text
-
-
-def load_draft(file_path: str) -> str:
-    """Lê o rascunho em Markdown, valida a presença de metodologia e sanitiza dados."""
-    path = Path(file_path)
-    if not path.exists():
-        raise FileNotFoundError(f"Arquivo não encontrado: {file_path}")
-
-    content = path.read_text(encoding="utf-8").strip()
-    if not content:
-        raise ValueError("O arquivo de rascunho está vazio.")
-
-    if "metodologia" not in content.lower():
-        raise ValueError("Rigor metodológico ausente: adicione uma seção 'Metodologia'.")
-
-    return sanitize_pii(content)
+    return sanitize_field_record(content)
