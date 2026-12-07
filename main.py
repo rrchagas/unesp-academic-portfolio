@@ -24,5 +24,11 @@ def main() -> None:
     print(f"[OK] Projeto '{project.title}' publicado na seção {project.category} de web/index.html.")
 
 
+# Entrypoint WSGI mínimo caso a Vercel inspecione o main.py
+def app(environ, start_response):
+    start_response("200 OK", [("Content-Type", "text/plain; charset=utf-8")])
+    return [b"UNESP Academic Portfolio Engine ativo."]
+
+
 if __name__ == "__main__":
     main()
